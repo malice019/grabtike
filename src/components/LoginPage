@@ -1,0 +1,67 @@
+// src/App.js
+import React, { useState } from 'react';
+import './App.css';
+
+function App() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+
+  const handleLogin = (e) => {
+    e.preventDefault();
+    if (email && password) {
+      setIsLoggedIn(true);
+    } else {
+      alert('Please enter email and password');
+    }
+  };
+
+  if (!isLoggedIn) {
+    return (
+      <div className="login-container">
+        <div className="login-box">
+          <h1>GrabTrike PH</h1>
+          <form onSubmit={handleLogin}>
+            <div className="input-group">
+              <input
+                type="email"
+                placeholder="Email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+            <div className="input-group">
+              <input
+                type="password"
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </div>
+            <button type="submit" className="login-btn">Login</button>
+          </form>
+          <p className="signup-link">Don't have an account? <span>Sign up</span></p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="App">
+      <div style={{ padding: '20px', paddingBottom: '80px' }}>
+        <h1>GrabTrike PH</h1>
+        <p>Welcome! Booking interface coming soon...</p>
+      </div>
+      
+      <div className="bottom-nav">
+        <button>🏠 Home</button>
+        <button>📝 History</button>
+        <button onClick={() => setIsLoggedIn(false)}>👤 Logout</button>
+      </div>
+    </div>
+  );
+}
+
+export default App;

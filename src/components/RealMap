@@ -1,0 +1,62 @@
+import React, { useRef, useEffect } from 'react';
+import mapboxgl from 'mapbox-gl';
+import './RealMap.css';
+
+// Use your actual token
+mapboxgl.accessToken = 'pk.eyJ1Ijoia2lremFuZGZyaWVuZHMiLCJhIjoiY21nOGN3bnM5MDY2MjJqcHlraGd0am04aiJ9.qZLH1rDnJd0pbGNC-QL0-A';
+
+function RealMap({ status }) {
+  const mapContainer = useRef(null);
+  const map = useRef(null);
+
+  useEffect(() => {
+    if (map.current) return;
+
+    map.current = new mapboxgl.Map({
+      container: mapContainer.current,
+      style: 'mapbox://styles/mapbox/streets-v12',
+      center: [121.0, 14.5], // Manila coordinates
+      zoom: 13
+    });
+
+    // Add user location marker
+    map.current.on('load', () => {
+      new mapboxgl.Marker({ color: '#4CAF50' })
+        .setLngLat([121.0, 14.5])
+        .setPopup(new mapboxgl.Popup().setHTML('<strong>📍 Your Location</strong>'))
+        .addTo(map.current);
+
+      // Add some random tricycle markers
+      for (let i = 0; i < 3; i++) {
+        const randomLng = 121.0 + (Math.random() - 0.5) * 0.02;
+        const randomLat = 14.5 + (Math.random() - 0.5) * 0.02;
+        
+        new mapboxgl.Marker({ color: '#FF9800' })
+          .setLngLat([randomLng, randomLat])
+          .setPopup(new mapboxgl.Popup().setHTML('<strong>🛺 Available Tricycle</strong>'))
+          .addTo(map.current);
+      }
+    });
+
+    return () => {
+      if (map.current) {
+        map.current.remove();
+      }
+    };
+  }, []);
+
+  return (
+    <div className="real-map-container">
+      <div ref={mapContainer} className="map-container" />
+      <div className="map-overlay">
+        <div className="map-status">
+          {status === 'ready' && '📍 Available tricycles nearby'}
+          {status === 'searching' && '🔍 Searching for drivers...'}
+          {status === 'matched' && '✅ Driver matched!'}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default RealMap;

@@ -1,0 +1,107 @@
+// src/components/RealTimeMap.js
+import React, { useEffect } from 'react';
+import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import 'leaflet/dist/leaflet.css';
+import L from 'leaflet';
+
+// Fix for default markers in react-leaflet
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png',
+  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png',
+  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
+});
+
+// Custom icons
+const userIcon = new L.Icon({
+  iconUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMTAiIGZpbGw9IiMwMGIxNGYiLz4KPGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iNCIgZmlsbD0id2hpdGUiLz4KPC9zdmc+',
+  iconSize: [25, 25],
+  iconAnchor: [12, 12],
+});
+
+const tricycleIcon = new L.Icon({
+  iconUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMTAiIGZpbGw9IiNGRjNCMzAiLz4KPHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0xMiAyQzYuNDggMiAyIDYuNDggMiAxMnM0LjQ4IDEwIDEwIDEwIDEwLTQuNDggMTAtMTBTMTcuNTIgMiAxMiAyem0tMSAxNWwtNS01IDEuNDEtMS40MUwxMSAxMy4xN2w0LjU5LTQuNTlMMTcgMTBsLTYgNnoiLz48L3N2Zz4KPC9zdmc+',
+  iconSize: [30, 30],
+  iconAnchor: [15, 15],
+});
+
+function RealTimeMap({ 
+  userLocation, 
+  driverLocation, 
+  rideStatus, 
+  pickupLocation, 
+  destinationLocation 
+}) {
+  const defaultCenter = [14.5995, 120.9842]; // Manila coordinates
+  
+  // Generate random driver locations around user for simulation
+  const generateDriverLocations = (center, count = 3) => {
+    return Array.from({ length: count }, (_, i) => ({
+      id: i,
+      position: [
+        center[0] + (Math.random() - 0.5) * 0.02,
+        center[1] + (Math.random() - 0.5) * 0.02
+      ]
+    }));
+  };
+
+  const nearbyDrivers = generateDriverLocations(userLocation || defaultCenter);
+
+  return (
+    <div className="realtime-map">
+      <MapContainer 
+        center={userLocation || defaultCenter} 
+        zoom={14} 
+        style={{ height: '300px', width: '100%', borderRadius: '15px' }}
+        zoomControl={true}
+      >
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        />
+        
+        {/* User Location */}
+        <Marker position={userLocation || defaultCenter} icon={userIcon}>
+          <Popup>You are here</Popup>
+        </Marker>
+
+        {/* Nearby Drivers (show during searching) */}
+        {(rideStatus === 'searching' || rideStatus === 'ready') && nearbyDrivers.map(driver => (
+          <Marker key={driver.id} position={driver.position} icon={tricycleIcon}>
+            <Popup>Available Tricycle</Popup>
+          </Marker>
+        ))}
+
+        {/* Matched Driver */}
+        {rideStatus === 'matched' && driverLocation && (
+          <Marker position={driverLocation} icon={tricycleIcon}>
+            <Popup>Your Driver - Arriving soon</Popup>
+          </Marker>
+        )}
+
+        {/* Driver at pickup */}
+        {rideStatus === 'arriving' && driverLocation && (
+          <Marker position={userLocation || defaultCenter} icon={tricycleIcon}>
+            <Popup>Driver has arrived!</Popup>
+          </Marker>
+        )}
+
+        {/* Pickup and Destination markers */}
+        {pickupLocation && (
+          <Marker position={userLocation || defaultCenter}>
+            <Popup>Pickup Location</Popup>
+          </Marker>
+        )}
+
+        {/* Simulated destination (slightly north of pickup) */}
+        {destinationLocation && (
+          <Marker position={[userLocation[0] + 0.01, userLocation[1] + 0.01]}>
+            <Popup>Destination</Popup>
+          </Marker>
+        )}
+      </MapContainer>
+    </div>
+  );
+}
+
+export default RealTimeMap;
